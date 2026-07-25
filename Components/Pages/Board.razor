@@ -1,0 +1,95 @@
+@using ConnectFour
+@inject GameState State
+@rendermode InteractiveServer
+
+<div class="container text-center mt-3">
+    <h2>Connect Four</h2>
+
+    <!-- SCOREBOARD (Custom Extra Feature) -->
+    <div class="row justify-content-center my-3">
+        <div class="col-md-3 alert alert-danger shadow-sm">
+            <h4>Player 1 (Red)</h4>
+            <p class="fs-4 fw-bold mb-0">@State.Player1Wins Wins</p>
+        </div>
+        <div class="col-md-3 alert alert-warning ms-2 shadow-sm">
+            <h4>Player 2 (Yellow)</h4>
+            <p class="fs-4 fw-bold mb-0">@State.Player2Wins Wins</p>
+        </div>
+    </div>
+
+    <!-- TURN / WIN ANNOUNCEMENT -->
+    <div class="mb-3">
+        @if (currentWinState == GameState.WinState.NoWinner)
+        {
+            <h4>Current Turn: <span class="@(State.CurrentTurn == 1 ? "text-danger fw-bold" : "text-warning fw-bold")">Player @State.CurrentTurn</span></h4>
+        }
+        else if (currentWinState == GameState.WinState.Player1_Wins)
+        {
+            <h3 class="text-danger fw-bold">🎉 Player 1 Wins! 🎉</h3>
+        }
+        else if (currentWinState == GameState.WinState.Player2_Wins)
+        {
+            <h3 class="text-warning fw-bold">🎉 Player 2 Wins! 🎉</h3>
+        }
+        else
+        {
+            <h3 class="text-secondary fw-bold">It's a Tie!</h3>
+        }
+    </div>
+
+    <!-- RESET BUTTON -->
+    <div class="mb-3">
+        <button class="btn btn-primary shadow-sm fw-bold px-4 py-2" @onclick="ResetGame">
+            🔄 Reset Board
+        </button>
+    </div>
+
+    <!-- BOARD GRID -->
+    <div class="board d-inline-block p-3 bg-primary rounded shadow">
+        <!-- COLUMN DROP BUTTONS -->
+        <div class="d-flex justify-content-between mb-2" style="width: 410px;">
+            @for (byte col = 0; col < 7; col++)
+            {
+                byte c = col;
+                <button class="btn btn-light rounded-circle fw-bold shadow-sm" 
+                        style="width: 50px; height: 50px;" 
+                        @onclick="() => DropPiece(c)" 
+                        disabled="@(currentWinState != GameState.WinState.NoWinner)">
+                    ↓
+                </button>
+            }
+        </div>
+
+        <!-- 6x7 GRID SPACES -->
+        <div style="display: grid; grid-template-columns: repeat(7, 50px); gap: 10px;">
+            @for (int i = 0; i < 42; i++)
+            {
+                int val = State.TheBoard[i];
+                string colorClass = val == 1 ? "bg-danger" : val == 2 ? "bg-warning" : "bg-white";
+                <div class="rounded-circle border border-2 border-dark @colorClass shadow-sm" 
+                     style="width: 50px; height: 50px;"></div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private GameState.WinState currentWinState = GameState.WinState.NoWinner;
+
+    private void DropPiece(byte column)
+    {
+        if (currentWinState != GameState.WinState.NoWinner) return;
+
+        int index = State.PlayPiece(column);
+        if (index != -1)
+        {
+            currentWinState = State.CheckForWin();
+        }
+    }
+
+    private void ResetGame()
+    {
+        State.ResetBoard();
+        currentWinState = GameState.WinState.NoWinner;
+    }
+}
